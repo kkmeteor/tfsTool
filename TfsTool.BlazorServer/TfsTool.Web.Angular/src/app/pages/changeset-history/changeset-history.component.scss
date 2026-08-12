@@ -1,0 +1,57 @@
+.form-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.form-field {
+  min-width: 300px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.progress-message {
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 4px;
+  background-color: #e3f2fd;
+  color: #1565c0;
+  white-space: pre-wrap;
+
+  &.error {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+}
+
+.filter-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  min-width: 200px;
+}
+
+.filter-count {
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+}
+
+.changeset-table {
+  width: 100%;
+}
+
+.no-data {
+  text-align: center;
+  padding: 32px;
+  color: rgba(0, 0, 0, 0.5);
+}

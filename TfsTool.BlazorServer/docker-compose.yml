@@ -1,0 +1,66 @@
+# TfsTool 容器化部署 - Linux 服务编排
+# 注意：TfsService（.NET Framework 4.7.2）需要在 Windows 宿主机上单独部署
+# 请确保 TfsService 已在 Windows 机器上运行，并可通过 TFS_SERVICE_HOST 环境变量访问
+#
+# 使用方式：
+#   docker compose up -d
+#
+# 如果 TfsService 运行在同一台 Windows 机器的 9001 端口：
+#   TFS_SERVICE_HOST=host.docker.internal docker compose up -d
+
+services:
+  # .NET 8 容器化 API（网关，端口 9000）
+  api-service:
+    build:
+      context: .
+      dockerfile: TfsTool.ApiService/Dockerfile
+    ports:
+      - "9000:9000"
+    environment:
+      - TfsServiceUrl=http://${TFS_SERVICE_HOST:-host.docker.internal}:9001/
+      - ChangesetStatusDbPath=/app/Data/ChangesetStatus.db
+    volumes:
+      - C:\Data\ChangesetStatus.db:/app/Data/ChangesetStatus.db
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Blazor Server 前端（端口 5000）
+  web-frontend:
+    build:
+      context: .
+      dockerfile: TfsTool.Web/Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - TfsApiServiceUrl=http://api-service:9000/
+    depends_on:
+      - api-service
+    restart: unless-stopped
+
+  # Angular 前端（端口 5001）
+  angular-frontend:
+    build:
+      context: .
+      dockerfile: TfsTool.Web.Angular/Dockerfile
+    ports:
+      - "5001:80"
+    depends_on:
+      - api-service
+    restart: unless-stopped
+
+  # MCP Node.js 服务（端口 8808）
+  mcp-service:
+    build:
+      context: .
+      dockerfile: mcp-server/Dockerfile
+    ports:
+      - "8808:8808"
+    environment:
+      - MCP_TRANSPORT=httpStream
+      - MCP_PORT=8808
+      - API_BASE_URL=http://api-service:9000
+    depends_on:
+      - api-service
+    restart: unless-stopped
+

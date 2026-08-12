@@ -1,0 +1,63 @@
+# TfsTool Deployment - Registry-based Image Orchestration
+# Images are pulled from internal Docker registry instead of loading tar files.
+#
+# TfsService (.NET Framework 4.7.2) runs separately as a Windows Service on the host.
+#
+# Usage:
+#   $env:TFS_SERVICE_HOST = "host.docker.internal"
+#   docker compose -f docker-compose.deploy.yml up -d
+#
+# Override registry (if needed):
+#   $env:REGISTRY = "10.10.11.194:1000"
+
+services:
+  # .NET 8 API Gateway (port 9000)
+  api-service:
+    image: ${REGISTRY:-10.10.11.194:1000}/tfstool/api-service:latest
+    ports:
+      - "9000:9000"
+    environment:
+      - TfsServiceUrl=http://${TFS_SERVICE_HOST:-host.docker.internal}:9001/
+      - ChangesetStatusDbPath=/app/Data/ChangesetStatus.db
+      - AvailableProjects=${AVAILABLE_PROJECTS}
+      - DingTalkWebhookUrl=${DINGTALK_WEBHOOK_URL}
+      - DingTalkSecret=${DINGTALK_SECRET}
+    volumes:
+      - C:\Data\ChangesetStatus.db:/app/Data/ChangesetStatus.db
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Blazor Server Frontend (port 5000)
+  web-frontend:
+    image: ${REGISTRY:-10.10.11.194:1000}/tfstool/web-frontend:latest
+    ports:
+      - "5000:5000"
+    environment:
+      - TfsApiServiceUrl=http://api-service:9000/
+    depends_on:
+      - api-service
+    restart: unless-stopped
+
+  # Angular Frontend (port 5001)
+  angular-frontend:
+    image: ${REGISTRY:-10.10.11.194:1000}/tfstool/angular-frontend:latest
+    ports:
+      - "5001:80"
+    depends_on:
+      - api-service
+    restart: unless-stopped
+
+  # MCP Node.js Service (port 8808)
+  mcp-service:
+    image: ${REGISTRY:-10.10.11.194:1000}/tfstool/mcp-service:latest
+    ports:
+      - "8808:8808"
+    environment:
+      - MCP_TRANSPORT=httpStream
+      - MCP_PORT=8808
+      - API_BASE_URL=http://api-service:9000
+    depends_on:
+      - api-service
+    restart: unless-stopped
+

@@ -1,0 +1,141 @@
+@page "/mergecandidates"
+@using TfsTool.Core.Models
+@using TfsTool.Core.Services
+@inject ITfsMergeService MergeService
+@inject IConfiguration Configuration
+@inject ITfsComparisonService ComparisonService
+
+<PageTitle>合并候选</PageTitle>
+
+<MudText Typo="Typo.h3" Class="mb-4">合并候选查询</MudText>
+
+<MudGrid>
+    <MudItem xs="12" md="5">
+        <MudSelect T="string" @bind-Value="sourcePath" Label="源路径" Variant="Variant.Outlined" Class="mb-3">
+            @foreach (var project in projects)
+            {
+                <MudSelectItem Value="@project.Path">@project.DisplayName</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="12" md="5">
+        <MudSelect T="string" @bind-Value="targetPath" Label="目标路径" Variant="Variant.Outlined" Class="mb-3">
+            @foreach (var project in projects)
+            {
+                <MudSelectItem Value="@project.Path">@project.DisplayName</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+    <MudItem xs="12" md="2" Class="d-flex align-center">
+        <MudButton OnClick="LoadMergeCandidates" Disabled="@isLoading" 
+                   Color="Color.Primary" Variant="Variant.Filled" FullWidth="true">
+            @(isLoading ? "加载中..." : "查询")
+        </MudButton>
+    </MudItem>
+</MudGrid>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <MudAlert Severity="@alertSeverity" Class="my-3">@message</MudAlert>
+}
+
+@if (!string.IsNullOrEmpty(errorDetails))
+{
+    <MudExpansionPanels Class="my-3">
+        <MudExpansionPanel Text="错误详情" MaxHeight="500">
+            <MudText Style="white-space: pre-wrap; font-family: monospace; font-size: 12px;">@errorDetails</MudText>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}
+
+<MudCard Class="mt-4">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.h6">合并候选列表 (@candidates.Count)</MudText>
+        </CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudTable Items="@candidates" Dense="true" Hover="true" Striped="true" 
+                  Loading="@isLoading" LoadingProgressColor="Color.Info">
+            <HeaderContent>
+                <MudTh>变更集ID</MudTh>
+                <MudTh>提交者</MudTh>
+                <MudTh>提交时间</MudTh>
+                <MudTh>描述</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Id">@context?.Id</MudTd>
+                <MudTd DataLabel="Submitter">@context?.Submitter</MudTd>
+                <MudTd DataLabel="Date">@context?.Date</MudTd>
+                <MudTd DataLabel="Description">@context?.Description</MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText>暂无数据</MudText>
+            </NoRecordsContent>
+        </MudTable>
+    </MudCardContent>
+</MudCard>
+
+@code {    
+    private List<ProjectInfo> projects = new();
+    private string sourcePath = "";
+    private string targetPath = "";
+    private List<ChangesetInfo> candidates = new();
+    private bool isLoading = false;
+    private string message = "";
+    private string errorDetails = "";
+    private Severity alertSeverity = Severity.Info;
+
+    protected async override void OnInitialized()
+    {
+        var tfsUrl = Configuration["TfsUrl"] ?? "";
+        var config = Configuration["AvailableProjects"] ?? "";
+        if (string.IsNullOrEmpty(tfsUrl))
+        {
+            message = "警告: TfsUrl 未在配置中设置";
+            alertSeverity = Severity.Warning;
+        }
+        
+        projects = await ComparisonService.LoadProjectsFromConfig(config);
+    }
+
+    private async Task LoadMergeCandidates()
+    {
+        errorDetails = "";
+        
+        if (string.IsNullOrWhiteSpace(sourcePath) || string.IsNullOrWhiteSpace(targetPath))
+        {
+            message = "请填写源路径和目标路径";
+            alertSeverity = Severity.Warning;
+            return;
+        }
+
+        isLoading = true;
+        message = "正在查询合并候选...";
+        alertSeverity = Severity.Info;
+        StateHasChanged();
+
+        try
+        {
+            candidates = await MergeService.GetMergeCandidateInfosAsync(sourcePath, targetPath);
+            
+            message = $"查询完成，找到 {candidates.Count} 个合并候选";
+            alertSeverity = Severity.Success;
+        }
+        catch (Exception ex)
+        {
+            message = $"查询失败: {ex.Message}";
+            alertSeverity = Severity.Error;
+            errorDetails = $"异常类型: {ex.GetType().FullName}\n\n堆栈跟踪:\n{ex.StackTrace}";
+            
+            if (ex.InnerException != null)
+            {
+                errorDetails += $"\n\n内部异常: {ex.InnerException.Message}\n{ex.InnerException.StackTrace}";
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

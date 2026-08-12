@@ -1,0 +1,99 @@
+.form-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.form-field {
+  min-width: 240px;
+}
+
+.button-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.progress-message {
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 4px;
+  background-color: #e3f2fd;
+  color: #1565c0;
+  white-space: pre-wrap;
+
+  &.error {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+}
+
+.tab-content {
+  padding: 16px 0;
+}
+
+.tab-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .selected-count {
+    font-weight: 500;
+  }
+}
+
+.filter-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  min-width: 200px;
+}
+
+.filter-count {
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+}
+
+.changeset-table {
+  width: 100%;
+}
+
+.status-select {
+  width: 130px;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+
+  ::ng-deep .mdc-text-field {
+    min-height: 36px;
+  }
+}
+
+.status-pending {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background-color: #f5f5f5;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 32px;
+  color: rgba(0, 0, 0, 0.5);
+}

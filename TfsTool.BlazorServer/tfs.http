@@ -1,0 +1,126 @@
+# ============================================================
+# TfsTool.ApiService HTTP 请求脚本
+# 默认基地址: http://localhost:9000
+# ============================================================
+
+@baseUrl = http://10.10.11.194:9000
+@tfsUrl = http://10.10.10.63:8080/tfs/DefaultCollection
+
+# ============================================================
+# TfsController - api/tfs
+# ============================================================
+
+### 健康检查
+GET {{baseUrl}}/api/tfs/health
+Content-Type: application/json
+
+### 获取项目列表
+GET {{baseUrl}}/api/tfs/projects?config=default&tfsUrl={{tfsUrl}}
+Content-Type: application/json
+
+### 比较变更集（已合并 / 未合并）
+POST {{baseUrl}}/api/tfs/compare
+Content-Type: application/json
+
+{
+  "TfsUrl": "{{tfsUrl}}",
+  "SourceProjectPath": "$/PET-CT Software Project/PET-CT flight",
+  "SourceProjectName": "flight",
+  "TargetProjectPath": "$/PET-CT Software Project/S2 main",
+  "TargetProjectName": "Nova",
+  "StartDate": "2026-04-01T00:00:00",
+  "EndDate": "2026-06-09T23:59:59"
+}
+
+### 比较变更集并附带数据库标记状态（TFS合并状态 + DB手动标记状态）
+POST {{baseUrl}}/api/tfs/comparewithstatus
+Content-Type: application/json
+
+{
+  "TfsUrl": "{{tfsUrl}}",
+  "SourceProjectPath": "$/PET-CT Software Project/PET-CT flight",
+  "SourceProjectName": "flight",
+  "TargetProjectPath": "$/PET-CT Software Project/S2 main",
+  "TargetProjectName": "Nova",
+  "StartDate": "2026-01-01T00:00:00",
+  "EndDate": "2026-06-09T23:59:59"
+}
+
+### 获取合并候选列表
+POST {{baseUrl}}/api/tfs/mergecandidates
+Content-Type: application/json
+
+{
+  "TfsUrl": "{{tfsUrl}}",
+  "SourcePath": "$/PET-CT Software Project/PET-CT flight",
+  "TargetPath": "$/PET-CT Software Project/S2 main"
+}
+
+# ============================================================
+# ChangesetHistoryController - api/changesethistory
+# ============================================================
+
+### 查询变更集历史记录
+POST {{baseUrl}}/api/changesethistory/query
+Content-Type: application/json
+
+{
+  "TfsUrl": "{{tfsUrl}}",
+  "SourcePath": "$/PET-CT Software Project/PET-CT flight",
+  "StartDate": "2026-01-01T00:00:00",
+  "EndDate": "2026-06-09T23:59:59"
+}
+
+# ============================================================
+# ChangesetStatusController - api/changesetstatus
+# ============================================================
+
+### 获取单个变更集状态
+GET {{baseUrl}}/api/changesetstatus/get?changesetId=24238&sourceProjectPath=$/PET-CT Software Project/PET-CT flight&targetProjectPath=$/PET-CT Software Project/S2 main
+Content-Type: application/json
+
+### 更新单个变更集状态
+POST {{baseUrl}}/api/changesetstatus/update
+Content-Type: application/json
+
+{
+  "ChangesetId": "24238",
+  "SourceProjectPath": "$/PET-CT Software Project/PET-CT flight",
+  "TargetProjectPath": "$/PET-CT Software Project/S2 main",
+  "NewStatus": 2,
+  "Operator": "admin",
+  "Remark": "已确认合并完成"
+}
+
+### 批量更新变更集状态
+POST {{baseUrl}}/api/changesetstatus/batchupdate
+Content-Type: application/json
+
+{
+  "ChangesetIds": ["12345", "12346", "12347"],
+  "SourceProjectPath": "$/PET-CT Software Project/PET-CT flight",
+  "TargetProjectPath": "$/PET-CT Software Project/S2 main",
+  "NewStatus": 2,
+  "Operator": "admin",
+  "Remark": "批量标记为已合并"
+}
+
+### 按状态获取变更集列表
+GET {{baseUrl}}/api/changesetstatus/list?sourceProjectPath=$/PET-CT Software Project/PET-CT flight&targetProjectPath=$/PET-CT Software Project/S2 main&status=1
+Content-Type: application/json
+
+### 获取所有变更集状态（轻量级）
+GET {{baseUrl}}/api/changesetstatus/alllite?sourceProjectPath=$/PET-CT Software Project/PET-CT flight&targetProjectPath=$/PET-CT Software Project/S2 main
+Content-Type: application/json
+
+### 获取所有变更集状态（完整，按状态分组）
+GET {{baseUrl}}/api/changesetstatus/all?sourceProjectPath=$/PET-CT Software Project/PET-CT flight
+Content-Type: application/json
+
+### 获取统计信息
+GET {{baseUrl}}/api/changesetstatus/statistics?sourceProjectPath=$/PET-CT Software Project/PET-CT flight&targetProjectPath=$/PET-CT Software Project/S2 main
+Content-Type: application/json
+
+### 删除变更集状态记录
+DELETE {{baseUrl}}/api/changesetstatus/delete/1
+Content-Type: application/json

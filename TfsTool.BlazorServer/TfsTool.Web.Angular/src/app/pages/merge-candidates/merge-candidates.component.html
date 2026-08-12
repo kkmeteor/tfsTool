@@ -1,0 +1,76 @@
+<h2>合并候选查询</h2>
+
+<div class="form-row">
+  <mat-form-field appearance="outline" class="form-field">
+    <mat-label>源路径</mat-label>
+    <mat-select [(value)]="sourcePath">
+      @for (project of projects(); track project.path) {
+        <mat-option [value]="project.path">{{ project.displayName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="form-field">
+    <mat-label>目标路径</mat-label>
+    <mat-select [(value)]="targetPath">
+      @for (project of projects(); track project.path) {
+        <mat-option [value]="project.path">{{ project.displayName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-raised-button color="primary" (click)="loadMergeCandidates()" [disabled]="isLoading()">
+    @if (isLoading()) {
+      <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+      加载中...
+    } @else {
+      查询
+    }
+  </button>
+</div>
+
+@if (progressMessage()) {
+  <div class="progress-message" [class.error]="progressMessage().includes('失败')">
+    {{ progressMessage() }}
+  </div>
+}
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+<mat-card class="result-card">
+  <mat-card-header>
+    <mat-card-title>合并候选列表 ({{ candidates().length }})</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <table mat-table [dataSource]="candidates()" class="candidates-table">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>变更集ID</th>
+        <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="submitter">
+        <th mat-header-cell *matHeaderCellDef>提交者</th>
+        <td mat-cell *matCellDef="let row">{{ row.submitter }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>提交时间</th>
+        <td mat-cell *matCellDef="let row">{{ row.date }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>描述</th>
+        <td mat-cell *matCellDef="let row">{{ row.description }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    @if (candidates().length === 0 && !isLoading()) {
+      <div class="no-data">暂无数据</div>
+    }
+  </mat-card-content>
+</mat-card>

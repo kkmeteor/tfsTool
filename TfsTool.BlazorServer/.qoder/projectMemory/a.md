@@ -1,0 +1,1 @@
+Docker镜像源（如docker.xuanyuan.me）可能触发429 Too Many Requests频率限制，导致pull失败；应预先配置多个备用registry-mirrors并重启Docker生效。（来源：run_in_terminal）

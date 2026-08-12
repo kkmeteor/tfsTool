@@ -1,0 +1,99 @@
+<h2>变更集历史记录</h2>
+
+<div class="form-row">
+  <mat-form-field appearance="outline" class="form-field">
+    <mat-label>源路径</mat-label>
+    <mat-select [(value)]="selectedSourcePath">
+      @for (project of projects(); track project.path) {
+        <mat-option [value]="project.path">{{ project.displayName }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<div class="form-row">
+  <mat-form-field appearance="outline">
+    <mat-label>开始日期</mat-label>
+    <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate">
+    <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+    <mat-datepicker #startPicker></mat-datepicker>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>结束日期</mat-label>
+    <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate">
+    <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+    <mat-datepicker #endPicker></mat-datepicker>
+  </mat-form-field>
+
+  <button mat-raised-button color="primary" (click)="executeQuery()" [disabled]="isQuerying()">
+    @if (isQuerying()) {
+      <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+      查询中...
+    } @else {
+      查询
+    }
+  </button>
+</div>
+
+@if (progressMessage()) {
+  <div class="progress-message" [class.error]="progressMessage().includes('错误')">
+    {{ progressMessage() }}
+  </div>
+}
+
+@if (isQuerying()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (changesets().length > 0) {
+  <div class="filter-row">
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>筛选提交者</mat-label>
+      <input matInput [(ngModel)]="submitterFilter" placeholder="输入提交者名称">
+    </mat-form-field>
+    <button mat-button color="secondary" (click)="clearFilter()">清除筛选</button>
+    <span class="filter-count">
+      显示: {{ filteredChangesets().length }} / {{ changesets().length }}
+    </span>
+  </div>
+
+  <table mat-table [dataSource]="filteredChangesets()" class="changeset-table">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>变更集ID</th>
+      <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="storyOrBugId">
+      <th mat-header-cell *matHeaderCellDef>Story/BugId</th>
+      <td mat-cell *matCellDef="let row">{{ row.storyOrBugId }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="submitter">
+      <th mat-header-cell *matHeaderCellDef>提交者</th>
+      <td mat-cell *matCellDef="let row">{{ row.submitter }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="reviewer">
+      <th mat-header-cell *matHeaderCellDef>Reviewer</th>
+      <td mat-cell *matCellDef="let row">{{ row.reviewer }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="date">
+      <th mat-header-cell *matHeaderCellDef>提交时间</th>
+      <td mat-cell *matCellDef="let row">{{ row.date }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="description">
+      <th mat-header-cell *matHeaderCellDef>描述</th>
+      <td mat-cell *matCellDef="let row">{{ row.description }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+
+  @if (filteredChangesets().length === 0) {
+    <div class="no-data">暂无数据</div>
+  }
+}

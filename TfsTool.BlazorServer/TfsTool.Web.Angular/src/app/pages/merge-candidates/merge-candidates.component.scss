@@ -1,0 +1,43 @@
+.form-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.form-field {
+  min-width: 280px;
+}
+
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.progress-message {
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 4px;
+  background-color: #e3f2fd;
+  color: #1565c0;
+
+  &.error {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+}
+
+.result-card {
+  margin-top: 16px;
+}
+
+.candidates-table {
+  width: 100%;
+}
+
+.no-data {
+  text-align: center;
+  padding: 32px;
+  color: rgba(0, 0, 0, 0.5);
+}

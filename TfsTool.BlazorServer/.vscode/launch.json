@@ -1,0 +1,76 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        // ============================================================
+        // 后端 API 服务 (.NET Framework 4.7.2) 调试方案
+        // 注意：VS Code C# Dev Kit 对 .NET Framework 调试支持有限
+        // 如果以下方案都不工作，请使用 "Debugger.Launch()" 方案
+        // ============================================================
+
+        // ----- 方案 1：C# Dev Kit 项目调试 (推荐先尝试) -----
+        {
+            "name": "🔧 API - C# Dev Kit 项目调试",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/TfsTool.ApiService/TfsTool.ApiService.csproj"
+        },
+
+        // ----- 方案 2：直接启动 exe (coreclr 兼容模式) -----
+        {
+            "name": "🔧 API - 启动 exe",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build-api",
+            "program": "${workspaceFolder}/TfsTool.ApiService/bin/Debug/net472/TfsTool.ApiService.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/TfsTool.ApiService/bin/Debug/net472",
+            "console": "integratedTerminal",
+            "targetArchitecture": "x86_64"
+        },
+
+        // ----- 方案 3：附加到已运行的 API 进程 -----
+        {
+            "name": "🔧 API - 附加到进程",
+            "type": "coreclr",
+            "request": "attach",
+            "processId": "${command:pickProcess}",
+            "targetArchitecture": "x86_64"
+        },
+
+        // ============================================================
+        // 前端 Web 服务 (.NET 8.0 Blazor) 调试方案
+        // coreclr 对 .NET 8 完全支持
+        // ============================================================
+        {
+            "name": "🌐 Web - Blazor Server",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build-web",
+            "program": "dotnet",
+            "args": [
+                "run",
+                "--project",
+                "${workspaceFolder}/TfsTool.Web/TfsTool.Web.csproj",
+                "--urls",
+                "http://0.0.0.0:5000"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development"
+            }
+        },
+
+        // ============================================================
+        // 复合配置
+        // ============================================================
+        {
+            "name": "🔄 Web + API (C# Dev Kit)",
+            "type": "compound",
+            "configurations": [
+                "🔧 API - C# Dev Kit 项目调试",
+                "🌐 Web - Blazor Server"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,22 @@
+<Solution>
+  <Project Path="TfsTool.ApiService/TfsTool.ApiService.csproj" />
+  <Project Path="TfsTool.ApiService.Tests/TfsTool.ApiService.Tests.csproj" />
+  <Project Path="TfsTool.Core/TfsTool.Core.csproj" />
+  <Project Path="TfsTool.TfsService/TfsTool.TfsService.csproj" />
+  <Project Path="TfsTool.Web/TfsTool.Web.csproj" />
+  <Properties Name="TeamFoundationVersionControl">
+    <Property Name="SccEnterpriseProvider" Value="{4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}" />
+    <Property Name="SccLocalPath0" Value="." />
+    <Property Name="SccLocalPath1" Value="TfsTool.ApiService" />
+    <Property Name="SccLocalPath2" Value="TfsTool.Core" />
+    <Property Name="SccLocalPath3" Value="TfsTool.Web" />
+    <Property Name="SccNumberOfProjects" Value="4" />
+    <Property Name="SccProjectName1" Value="TfsTool.ApiService" />
+    <Property Name="SccProjectName2" Value="TfsTool.Core" />
+    <Property Name="SccProjectName3" Value="TfsTool.Web" />
+    <Property Name="SccProjectUniqueName1" Value="TfsTool.ApiService\\TfsTool.ApiService.csproj" />
+    <Property Name="SccProjectUniqueName2" Value="TfsTool.Core\\TfsTool.Core.csproj" />
+    <Property Name="SccProjectUniqueName3" Value="TfsTool.Web\\TfsTool.Web.csproj" />
+    <Property Name="SccTeamFoundationServer" Value="http://10.10.10.63:8080/tfs/defaultcollection" />
+  </Properties>
+</Solution>

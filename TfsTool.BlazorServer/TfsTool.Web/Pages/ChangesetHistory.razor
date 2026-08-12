@@ -1,0 +1,216 @@
+@page "/changesethistory"
+@using TfsTool.Core.Models
+@using TfsTool.Core.Services
+@inject ITfsComparisonService ComparisonService
+@inject IConfiguration Configuration
+@inject ISnackbar Snackbar
+
+<PageTitle>变更集历史记录</PageTitle>
+
+<MudText Typo="Typo.h3" Class="mb-4">变更集历史记录</MudText>
+
+<MudGrid>
+    <MudItem xs="12" md="6">
+        <MudSelect T="string" @bind-Value="selectedSourceProjectPath" Label="源路径" Variant="Variant.Outlined" Class="mb-3">
+            @foreach (var project in projects)
+            {
+                <MudSelectItem Value="@project.Path">@project.DisplayName</MudSelectItem>
+            }
+        </MudSelect>
+    </MudItem>
+</MudGrid>
+
+<MudGrid>
+    <MudItem xs="12" md="3">
+        <MudDatePicker @bind-Date="startDate" Label="开始日期" Variant="Variant.Outlined" Class="mb-3" />
+    </MudItem>
+    <MudItem xs="12" md="3">
+        <MudDatePicker @bind-Date="endDate" Label="结束日期" Variant="Variant.Outlined" Class="mb-3" />
+    </MudItem>
+    <MudItem xs="12" md="6" Class="d-flex align-center">
+        <MudButton OnClick="ExecuteQuery" Disabled="@isQuerying" 
+                   Color="Color.Primary" Variant="Variant.Filled">
+            @(isQuerying ? "查询中..." : "查询")
+        </MudButton>
+    </MudItem>
+</MudGrid>
+
+@if (!string.IsNullOrEmpty(progressMessage))
+{
+    <MudAlert Severity="@alertSeverity" Class="my-3">@progressMessage</MudAlert>
+}
+
+@if (!string.IsNullOrEmpty(errorDetails))
+{
+    <MudExpansionPanels Class="my-3">
+        <MudExpansionPanel Text="错误详情" MaxHeight="500">
+            <MudText Style="white-space: pre-wrap; font-family: monospace; font-size: 12px;">@errorDetails</MudText>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+}
+
+@if (changesets.Any())
+{
+    <MudGrid Class="mb-2">
+        <MudItem xs="12" sm="6" md="4">
+            <MudAutocomplete T="string" @bind-Value="submitterFilter"
+                             SearchFunc="@(async (text) => GetUniqueSubmitters().Where(s => s.Contains(text ?? "", StringComparison.OrdinalIgnoreCase)).ToList())"
+                             Label="筛选提交者" Placeholder="输入提交者名称"
+                             Clearable="true" Dense="true" Variant="Variant.Outlined"
+                             AdornmentIcon="@Icons.Material.Filled.Person" />
+        </MudItem>
+        <MudItem xs="12" sm="12" md="8" Class="d-flex align-center">
+            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Secondary"
+                       OnClick="@(() => { submitterFilter = ""; })">
+                清除筛选
+            </MudButton>
+            <MudText Typo="Typo.caption" Class="ml-2">显示: @FilteredChangesets.Count / @changesets.Count</MudText>
+        </MudItem>
+    </MudGrid>
+    <MudTable Items="@FilteredChangesets" Dense="true" Hover="true" Striped="true"
+              MultiSelection="false" SelectOnRowClick="false">
+        <HeaderContent>
+            <MudTh Style="width: 100px;">变更集ID</MudTh>
+            <MudTh Style="width: 120px;">Story/BugId</MudTh>
+            <MudTh>提交者</MudTh>
+            <MudTh>Reviewer</MudTh>
+            <MudTh>提交时间</MudTh>
+            <MudTh>描述</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Id" Style="width: 100px;">@context?.Id</MudTd>
+            <MudTd DataLabel="StoryOrBugId" Style="width: 120px;">@context?.StoryOrBugId</MudTd>
+            <MudTd DataLabel="Submitter">@context?.Submitter</MudTd>
+            <MudTd DataLabel="Reviewer">@context?.Reviewer</MudTd>
+            <MudTd DataLabel="Date">@context?.Date</MudTd>
+            <MudTd DataLabel="Description">@context?.Description</MudTd>
+        </RowTemplate>
+        <NoRecordsContent>
+            <MudText>暂无数据</MudText>
+        </NoRecordsContent>
+    </MudTable>
+}
+
+@code {
+    private List<ProjectInfo> projects = new();
+    private string? selectedSourceProjectPath;
+    private DateTime? startDate = DateTime.Now.AddMonths(-1);
+    private DateTime? endDate = DateTime.Now;
+
+    private List<ChangesetInfo> changesets = new();
+    private bool isQuerying = false;
+    private string progressMessage = "";
+    private string errorDetails = "";
+    private Severity alertSeverity = Severity.Info;
+
+    // 筛选相关
+    private string submitterFilter = "";
+
+    // 筛选后的数据
+    private List<ChangesetInfo> FilteredChangesets =>
+        changesets.Where(c =>
+            (string.IsNullOrEmpty(submitterFilter) ||
+             (c.Submitter?.Contains(submitterFilter, StringComparison.OrdinalIgnoreCase) ?? false))
+        ).ToList();
+
+    // 获取唯一的提交者列表（用于自动完成）
+    private List<string> GetUniqueSubmitters() =>
+        changesets.Select(c => c.Submitter).Where(s => !string.IsNullOrEmpty(s)).Distinct().ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var config = Configuration["AvailableProjects"] ?? "";
+            var tfsUrl = Configuration["TfsUrl"] ?? "";
+
+            if (string.IsNullOrEmpty(tfsUrl))
+            {
+                progressMessage = "警告: TfsUrl 未在配置中设置";
+                alertSeverity = Severity.Warning;
+                StateHasChanged();
+            }
+
+            projects = await ComparisonService.LoadProjectsFromConfig(config);
+
+            if (projects.Count > 0)
+            {
+                selectedSourceProjectPath = projects[0].Path;
+            }
+
+            if (projects.Count == 0)
+            {
+                progressMessage = "警告: 未加载到任何项目配置，请检查 AvailableProjects 配置";
+                alertSeverity = Severity.Warning;
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            progressMessage = $"初始化错误: {ex.Message}";
+            alertSeverity = Severity.Error;
+            errorDetails = ex.ToString();
+            StateHasChanged();
+        }
+    }
+
+    private async Task ExecuteQuery()
+    {
+        errorDetails = "";
+
+        if (string.IsNullOrEmpty(selectedSourceProjectPath))
+        {
+            progressMessage = "请选择源路径";
+            alertSeverity = Severity.Warning;
+            StateHasChanged();
+            return;
+        }
+
+        isQuerying = true;
+        progressMessage = "开始查询...";
+        alertSeverity = Severity.Info;
+        StateHasChanged();
+
+        try
+        {
+            var sourceProject = projects.FirstOrDefault(p => p.Path == selectedSourceProjectPath);
+
+            if (sourceProject == null)
+            {
+                progressMessage = "找不到选中的项目信息";
+                alertSeverity = Severity.Error;
+                StateHasChanged();
+                return;
+            }
+
+            // 调用历史记录查询服务
+            var result = await ComparisonService.GetChangesetHistoryAsync(
+                sourceProject.Path,
+                startDate,
+                endDate);
+
+            changesets = result;
+            submitterFilter = "";
+
+            progressMessage = $"查询完成！共找到 {result.Count} 个变更集";
+            alertSeverity = Severity.Success;
+        }
+        catch (Exception ex)
+        {
+            progressMessage = $"错误: {ex.Message}";
+            alertSeverity = Severity.Error;
+            errorDetails = $"异常类型: {ex.GetType().FullName}\n\n堆栈跟踪:\n{ex.StackTrace}";
+
+            if (ex.InnerException != null)
+            {
+                errorDetails += $"\n\n内部异常: {ex.InnerException.Message}\n{ex.InnerException.StackTrace}";
+            }
+        }
+        finally
+        {
+            isQuerying = false;
+            StateHasChanged();
+        }
+    }
+}
