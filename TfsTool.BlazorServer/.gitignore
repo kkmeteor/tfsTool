@@ -1,0 +1,102 @@
+# ============================================================
+# C# / .NET .gitignore
+# ============================================================
+
+# 编译输出目录
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]uild/
+[Ll]og/
+
+# 编译产物
+*.exe
+*.dll
+*.pdb
+*.idb
+*.lib
+*.ilk
+*.exp
+*.obj
+*.class
+*.o
+
+# NuGet 包
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Visual Studio 用户/IDE 文件
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.DotSettings.user
+
+# 源码控制插件缓存（TFS / VS SCC）
+*.vspscc
+*.vssscc
+
+# SQLite 数据库（运行时数据，不纳入版本控制）
+*.db
+
+# Visual Studio Code
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+
+# Rider
+.idea/
+*.sln.iml
+
+# 测试相关
+*.trx
+*.coverage
+*.coveragexml
+[Tt]est[Rr]esult*/
+*.TestResult.xml
+
+# 发布输出
+[Pp]ublish/
+*.publishsettings
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Docker 相关（可选）
+docker-compose.override.yml
+.qoder/skills/tfs-changeset-query.zip
+
+# Environment variables (may contain secrets)
+.env
